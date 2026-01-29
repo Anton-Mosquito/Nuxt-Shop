@@ -6,6 +6,7 @@ export const MESSAGES = {
     "If an account exists with this email, you will receive a password reset link.",
   LOADING_PRODUCT_DETAILS: "Loading product details...",
   LOADING_FAVORITES: "Loading favorites...",
+  SUCCESS: (message: string) => `${message} successful!`,
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES;

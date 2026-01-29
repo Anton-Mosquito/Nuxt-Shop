@@ -1,5 +1,3 @@
-// import { getErrorMessage, serializeError } from "~/utils/error";
-
 /**
  * Centralized global error handler for the application.
  * Used by router error plugin and error boundary retry logic.
@@ -7,6 +5,7 @@
 export function useGlobalErrorHandler() {
   const router = useRouter();
   const toast = useToast();
+  const nuxtApp = useNuxtApp();
 
   /**
    * Handles any global error by logging, reloading, and optionally reporting to external services.
@@ -18,43 +17,38 @@ export function useGlobalErrorHandler() {
     error?: unknown,
     context?: string,
     options?: {
-      /** Prevent automatic page reload */
       preventReload?: boolean;
-      /** Custom delay before reload (ms) */
       reloadDelay?: number;
-      /** Show toast notification */
       showToast?: boolean;
-    }
+    },
   ) {
     const {
       preventReload = false,
       reloadDelay = 1500,
       showToast = true,
     } = options || {};
-    // Log to console with context
     if (context) {
       console.error(`[${context}] Global error:`, error);
     } else {
       console.error("Global error:", error);
     }
 
-    // Show user-friendly error notification
     if (showToast) {
       const reloadMessage = preventReload ? "" : " The page will be reloaded.";
       const errorMessage = getErrorMessage(error);
       toast.error({ message: `${errorMessage}${reloadMessage}` });
     }
 
-    // Reload the page to recover from the error state (with delay to show toast)
     if (!preventReload) {
       setTimeout(() => {
         router.go(0);
       }, reloadDelay);
     }
 
-    // Report to external monitoring service (client-side only)
     if (import.meta.client && error) {
       const serialized = serializeError(error);
+
+      nuxtApp.callHook("app:error", error);
 
       if (error instanceof Error) {
         // Example: Sentry.captureException(error, { tags: { context } })
@@ -66,7 +60,15 @@ export function useGlobalErrorHandler() {
     }
   }
 
+  function setupErrorListener() {
+    nuxtApp.hook("vue:error", (error, instance, info) => {
+      console.error("Vue error caught:", { error, info });
+      handleGlobalError(error, `Vue Error: ${info}`, { preventReload: true });
+    });
+  }
+
   return {
     handleGlobalError,
+    setupErrorListener,
   };
 }

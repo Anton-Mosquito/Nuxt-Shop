@@ -5,9 +5,11 @@ export function useToast() {
   const baseId = useId();
   let idCounter = 0;
 
+  const { toastDuration } = useUIConfig();
+
   const addToast = (toast: ToastPayload) => {
     const id = `${baseId}-${++idCounter}`;
-    const duration = toast.duration ?? 3000;
+    const duration = toast.duration ?? toastDuration;
     let timerId: ReturnType<typeof setTimeout> | undefined;
 
     if (duration > 0) {

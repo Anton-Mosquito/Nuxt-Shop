@@ -17,17 +17,14 @@
  */
 export function useImageUrl(
   src?: string,
-  placeholder = "/placeholder-600.png"
+  placeholder = "/placeholder-600.png",
 ): string {
   const config = useRuntimeConfig();
 
-  // Return placeholder if no source provided
   if (!src) return placeholder;
 
-  // Return absolute URLs as-is
   if (/^https?:\/\//.test(src)) return src;
 
-  // Construct URL from runtime config base + relative path
   const base = config.public.image_url || "";
   return `${base.replace(/\/$/, "")}/${src.replace(/^\//, "")}`;
 }

@@ -1,4 +1,5 @@
 import type { EmailPasswordInput } from "~~/shared/schemas";
+import { API_ENDPOINTS, MESSAGES, ROUTES } from "~/constants";
 
 export const useAuth = () => {
   const {
@@ -11,31 +12,34 @@ export const useAuth = () => {
 
   const login = async (
     email: EmailPasswordInput["email"],
-    password: EmailPasswordInput["password"]
+    password: EmailPasswordInput["password"],
   ) => {
     try {
-      await $fetch("/api/login", { method: "POST", body: { email, password } });
+      await $fetch(API_ENDPOINTS.LOGIN, {
+        method: "POST",
+        body: { email, password },
+      });
       await refreshSession();
       await navigateTo("/dashboard");
-      success({ message: "Login successful!" });
+      success({ message: MESSAGES.SUCCESS("Login") });
     } catch (e) {
       console.error("Login error:", e);
-      error({ message: "Bad credentials" });
+      error({ message: JSON.stringify(e) });
     }
   };
 
   const register = async (
     email: EmailPasswordInput["email"],
-    password: EmailPasswordInput["password"]
+    password: EmailPasswordInput["password"],
   ) => {
     try {
-      await $fetch("/api/register", {
+      await $fetch(API_ENDPOINTS.REGISTER, {
         method: "POST",
         body: { email, password },
       });
       await refreshSession();
-      await navigateTo("/auth/login");
-      success({ message: "Registration successful!" });
+      await navigateTo(ROUTES.AUTH.LOGIN);
+      success({ message: MESSAGES.SUCCESS("Registration") });
     } catch (e) {
       console.error("Login error:", e);
       error({ message: JSON.stringify(e) });
@@ -44,13 +48,13 @@ export const useAuth = () => {
 
   const logout = async () => {
     try {
-      await $fetch("/api/logout", { method: "POST" });
+      await $fetch(API_ENDPOINTS.LOGOUT, { method: "POST" });
       await clearSession();
-      await navigateTo("/auth/login");
-      success({ message: "Logout successful!" });
+      await navigateTo(ROUTES.AUTH.LOGIN);
+      success({ message: MESSAGES.SUCCESS("Logout") });
     } catch (e) {
       console.error("Login error:", e);
-      error({ message: "Logout failed" });
+      error({ message: JSON.stringify(e) });
     }
   };
 
