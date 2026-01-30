@@ -27,9 +27,9 @@ watch(
         `${API_ENDPOINTS.PRODUCTS}/batch`,
         {
           params: {
-            ids,
+            ids: ids.join(','),
           },
-        }
+        },
       );
       products.value = fetchedProducts;
     } catch (e) {
@@ -38,7 +38,7 @@ watch(
       hideLoader();
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>
 
@@ -66,5 +66,13 @@ watch(
         :product="product"
       />
     </div>
+
+    <LazyProductRecommendations
+      v-if="favoriteIds.length > 0"
+      title="You might also like"
+      :exclude-ids="favoriteIds"
+      cache-key-prefix="favorites"
+      class="mt-12"
+    />
   </div>
 </template>

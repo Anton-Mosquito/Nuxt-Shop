@@ -1,9 +1,10 @@
 import type { Prisma } from "~~/server/types";
 import { API_ERRORS } from "~~/shared/constants/messages";
 import type { ProductsQueryInput } from "~~/shared/schemas";
+import type { ReviewInput } from "~~/shared/schemas/review.schema";
 
 function buildProductWhere(
-  filters: ProductsQueryInput
+  filters: ProductsQueryInput,
 ): Prisma.ProductWhereInput {
   const where: Prisma.ProductWhereInput = {};
 
@@ -25,6 +26,10 @@ function buildProductWhere(
     where.discountPercentage = { gt: 0 };
   }
 
+  if (filters.exclude_ids && filters.exclude_ids.length > 0) {
+    where.id = { notIn: filters.exclude_ids };
+  }
+
   return where;
 }
 
@@ -37,7 +42,7 @@ export async function listProducts(query: ProductsQueryInput) {
       take: query.limit,
       skip: query.offset,
       where,
-      orderBy: { id: "asc" }
+      orderBy: { id: "asc" },
     }),
   ]);
 
@@ -70,5 +75,35 @@ export async function getProductsByIds(ids: number[]) {
       id: { in: ids },
     },
     orderBy: { id: "asc" },
+  });
+}
+
+export async function getReviewsByProductId(productId: number) {
+  return await prisma.review.findMany({
+    where: { productId },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function createReview(productId: number, reviewData: ReviewInput) {
+  const product = await prisma.product.findUnique({
+    where: { id: productId },
+  });
+
+  if (!product) {
+    throw createError({
+      statusCode: 404,
+      message: API_ERRORS.PRODUCT_NOT_FOUND,
+    });
+  }
+
+  return await prisma.review.create({
+    data: {
+      productId,
+      reviewerName: reviewData.name,
+      reviewerEmail: reviewData.email,
+      rating: reviewData.rating,
+      comment: reviewData.comment,
+    },
   });
 }

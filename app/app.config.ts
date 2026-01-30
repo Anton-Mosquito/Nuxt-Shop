@@ -1,10 +1,10 @@
 export default defineAppConfig({
   theme: {},
   features: {
-    enableWishlist: true,
-    enableReviews: true,
+    enableWishlist: false,
+    enableReviews: false,
     enableChat: false,
-    enablePayments: true,
+    enablePayments: false,
   },
   ui: {
     toastDuration: 3000,

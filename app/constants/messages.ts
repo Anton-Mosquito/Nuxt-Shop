@@ -23,6 +23,7 @@ export const ERROR_MESSAGES = {
   FAILED_TO_CHANGE_QUANTITY: "Failed to change item quantity.",
   GENERIC_ERROR:
     "We apologize for the inconvenience. We are already working on a solution.",
+  SUBMIT_REVIEW: "Failed to submit review.",
 } as const;
 
 export type ErrorMessageKey = keyof typeof ERROR_MESSAGES;

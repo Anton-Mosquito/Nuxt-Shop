@@ -13,6 +13,7 @@ const { showLoader, hideLoader } = usePageLoader();
 const { data, error, status } = await useLazyFetch<GetProductResponse>(
   () => `${API_ENDPOINTS.PRODUCTS}/${route.params.id}`,
   {
+    key: () => `product-${route.params.id}`,
     watch: [() => route.params.id],
   },
 );
@@ -116,6 +117,10 @@ function useTabManager() {
         />
       </div>
 
+      <ClientOnly>
+        <LazyProductRelated :product-id="data.product.id" />
+      </ClientOnly>
+
       <LazyUiTabs
         v-model="activeTab"
         :tabs="productTabs"
@@ -130,10 +135,7 @@ function useTabManager() {
           </div>
         </template>
         <template #reviews>
-          <LazyProductReviews
-            :product-id="data.product.id"
-            :reviews="data.reviews"
-          />
+          <LazyProductReviews :product-id="data.product.id" />
         </template>
         <template #specifications>
           <div class="max-w-3xl text-sm leading-relaxed text-gray-600">

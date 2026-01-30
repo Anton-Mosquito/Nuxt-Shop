@@ -6,6 +6,7 @@ useSeoMeta({
 
 const { items, fetchCart, loading, cart } = useCart();
 await callOnce("cart", () => fetchCart(), { mode: "navigation" });
+const excludeIds = computed(() => items.value.map((item) => item.product.id));
 </script>
 
 <template>
@@ -36,5 +37,12 @@ await callOnce("cart", () => fetchCart(), { mode: "navigation" });
       <CartItemsList />
       <CartOrderSummary />
     </div>
+
+    <LazyProductRecommendations
+      v-if="!loading && cart && items.length > 0"
+      title="Frequently bought together"
+      :exclude-ids="excludeIds"
+      cache-key-prefix="cart"
+    />
   </div>
 </template>

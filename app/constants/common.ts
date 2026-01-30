@@ -41,6 +41,7 @@ export const API_ENDPOINTS = {
   LOGIN: "/api/login",
   LOGOUT: "/api/logout",
   REGISTER: "/api/register",
+  REVIEWS: (productId: number) => `/api/products/${productId}/reviews`,
 } as const;
 
 export const COLORS = {

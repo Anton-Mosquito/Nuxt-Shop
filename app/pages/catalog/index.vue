@@ -5,7 +5,6 @@ import {
   MIN_PRICE,
   MAX_PRICE,
   DEFAULT_PAGE,
-  API_ENDPOINTS,
 } from "~/constants";
 
 useSeoMeta({
@@ -14,7 +13,6 @@ useSeoMeta({
   ogDescription: "Browse our extensive catalog of products at Nuxt Shop.",
 });
 
-const nuxtApp = useNuxtApp();
 const route = useRoute();
 const router = useRouter();
 
@@ -44,60 +42,19 @@ watch(
       priceTo.value = normalized.price_to;
     if (hasDiscount.value !== normalized.has_discount)
       hasDiscount.value = normalized.has_discount;
-  }
+  },
 );
 
-const { data: productsData, status } = await useFetch<ProductsQueryResponse>(
-  API_ENDPOINTS.PRODUCTS,
-  {
-    key: "get-products",
-    query: apiQuery,
-  }
-);
-
-const totalPages = computed(() => {
-  const total = Number(productsData.value?.total ?? 0);
-  return Math.max(DEFAULT_PAGE, Math.ceil(total / LIMIT));
+const { products, pending, productsCount } = await useProductsOrFetch({
+  query: apiQuery,
+  skipCache: true,
 });
 
-const { data: categoriesData } = await useFetch<GetCategoriesResponse>(
-  API_ENDPOINTS.CATEGORIES,
-  {
-    transform(input) {
-      return {
-        ...input,
-        fetchedAt: new Date().toISOString(),
-      };
-    },
-    getCachedData(key) {
-      const cached = nuxtApp.isHydrating
-        ? nuxtApp.payload.data[key]
-        : nuxtApp.static.data[key];
-
-      if (!cached) return undefined;
-
-      const fetchedAtRaw = cached.fetchedAt;
-      if (!fetchedAtRaw) return undefined;
-
-      const fetchedAt = new Date(fetchedAtRaw);
-      const CACHE_TTL = 60_000_000;
-      if (isNaN(fetchedAt.getTime())) return undefined;
-      if (fetchedAt.getTime() + CACHE_TTL < Date.now()) return undefined;
-
-      try {
-        return typeof structuredClone === "function"
-          ? structuredClone(cached)
-          : JSON.parse(JSON.stringify(cached));
-      } catch (e) {
-        console.warn(
-          "getCachedData cache clone failed, falling back to JSON clone:",
-          e
-        );
-        return JSON.parse(JSON.stringify(cached));
-      }
-    },
-  }
+const totalPages = computed(() =>
+  Math.max(DEFAULT_PAGE, Math.ceil(Number(productsCount.value) / LIMIT)),
 );
+
+const { categories } = await useCategoriesOrFetch();
 
 export type QueryUpdates = Partial<
   Record<string, string | number | boolean>
@@ -143,11 +100,11 @@ function useCategory() {
 
   const categoriesSelect = computed(() =>
     [selectDefault].concat(
-      categoriesData.value?.categories.map((category) => ({
+      categories.value.map((category) => ({
         value: `${category.slug}`,
         label: category.name,
-      })) ?? []
-    )
+      })) ?? [],
+    ),
   );
 
   return { category, categoriesSelect };
@@ -181,17 +138,17 @@ function useDiscount() {
 
 function loadQueryParameters() {
   const currentPage = computed(
-    () => Number(route.query.offset) || DEFAULT_PAGE
+    () => Number(route.query.offset) || DEFAULT_PAGE,
   );
 
   const apiQuery = computed(() => ({
     limit: LIMIT,
     offset: (currentPage.value - 1) * LIMIT,
-    category: route.query.category || undefined,
-    search: route.query.search || undefined,
-    price_from: route.query.price_from || undefined,
-    price_to: route.query.price_to || undefined,
-    has_discount: route.query.has_discount || undefined,
+    category: route.query.category?.toString() || undefined,
+    search: route.query.search?.toString() || undefined,
+    price_from: route.query.price_from?.toString() || undefined,
+    price_to: route.query.price_to?.toString() || undefined,
+    has_discount: route.query.has_discount?.toString() || undefined,
   }));
 
   return { currentPage, apiQuery };
@@ -225,10 +182,7 @@ function loadQueryParameters() {
         <UiToggle v-model="hasDiscount" />
       </div>
       <div class="flex-1">
-        <ProductGrid
-          :products="productsData?.products ?? []"
-          :is-loading="status === 'pending'"
-        />
+        <ProductGrid :products="products ?? []" :is-loading="pending" />
         <UiPagination
           v-if="totalPages > DEFAULT_PAGE"
           :current-page="currentPage"
@@ -237,5 +191,7 @@ function loadQueryParameters() {
         />
       </div>
     </div>
+
+    <LazyCatalogPopularCategories />
   </section>
 </template>
