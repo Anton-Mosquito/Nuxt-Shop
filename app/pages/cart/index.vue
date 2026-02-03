@@ -43,6 +43,7 @@ const excludeIds = computed(() => items.value.map((item) => item.product.id));
       title="Frequently bought together"
       :exclude-ids="excludeIds"
       cache-key-prefix="cart"
+      hydrate-on-visible
     />
   </div>
 </template>

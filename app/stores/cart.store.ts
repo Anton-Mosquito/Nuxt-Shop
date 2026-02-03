@@ -16,7 +16,7 @@ export const useCartStore = defineStore(
     const totalPrice = computed(() => cart.value?.total_price ?? 0);
     const finalPrice = computed(() => cart.value?.final_price ?? 0);
     const totalDiscount = computed(
-      () => (cart.value?.total_price ?? 0) - (cart.value?.final_price ?? 0)
+      () => (cart.value?.total_price ?? 0) - (cart.value?.final_price ?? 0),
     );
     const items = computed<CartItem[]>(() => cart.value?.items ?? []);
     const headers = useRequestHeaders(["cookie"]);
@@ -67,7 +67,7 @@ export const useCartStore = defineStore(
           {
             method: "POST",
             body: payload,
-          }
+          },
         );
         cart.value = updated;
       } catch (e) {
@@ -121,5 +121,5 @@ export const useCartStore = defineStore(
       storage: piniaPluginPersistedstate.cookies(),
       pick: ["cart"],
     },
-  }
+  },
 );

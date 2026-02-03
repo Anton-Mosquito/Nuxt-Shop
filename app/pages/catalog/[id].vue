@@ -118,7 +118,7 @@ function useTabManager() {
       </div>
 
       <ClientOnly>
-        <LazyProductRelated :product-id="data.product.id" />
+        <LazyProductRelated :product-id="data.product.id" hydrate-on-idle />
       </ClientOnly>
 
       <LazyUiTabs
@@ -135,7 +135,10 @@ function useTabManager() {
           </div>
         </template>
         <template #reviews>
-          <LazyProductReviews :product-id="data.product.id" />
+          <LazyProductReviews
+            :product-id="data.product.id"
+            hydrate-on-visible
+          />
         </template>
         <template #specifications>
           <div class="max-w-3xl text-sm leading-relaxed text-gray-600">

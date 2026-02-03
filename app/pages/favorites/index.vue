@@ -73,6 +73,7 @@ watch(
       :exclude-ids="favoriteIds"
       cache-key-prefix="favorites"
       class="mt-12"
+      hydrate-on-visible
     />
   </div>
 </template>

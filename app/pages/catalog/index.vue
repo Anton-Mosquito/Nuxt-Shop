@@ -192,6 +192,6 @@ function loadQueryParameters() {
       </div>
     </div>
 
-    <LazyCatalogPopularCategories />
+    <LazyCatalogPopularCategories hydrate-on-visible />
   </section>
 </template>

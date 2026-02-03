@@ -92,6 +92,9 @@ const handleSubmit = async (reviewData: ReviewInput) => {
       No reviews yet. Be the first to leave a review!
     </div>
 
-    <ProductReviewForm @submit="handleSubmit" />
+    <LazyProductReviewForm
+      hydrate-on-interaction="mouseover"
+      @submit="handleSubmit"
+    />
   </div>
 </template>

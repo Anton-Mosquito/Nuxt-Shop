@@ -179,7 +179,7 @@ export const useAuthStore = defineStore(
     // Return public API
     return { token, email, setToken };
   },
-  { persist: true }
+  { persist: true },
 );
 ```
 
@@ -445,7 +445,7 @@ This project includes detailed instruction files for specific development scenar
 
 Located in [`instructions/`](instructions/):
 
-- **[vue-component-index.instructions.md](instructions/vue-component-index.instructions.md)**: Master index organizing all Vue instruction modules
+- **[vue-component-index.instructions.md](instructions/component-index.instructions.md)**: Master index organizing all Vue instruction modules
 - **[vue-accessibility.instructions.md](instructions/vue-accessibility.instructions.md)**: WCAG compliance and accessibility patterns
 - **[vue-async-components.instructions.md](instructions/vue-async-components.instructions.md)**: Async component patterns and lazy loading
 - **[vue-basic-structure.instructions.md](instructions/vue-basic-structure.instructions.md)**: Component template structure and setup
