@@ -6,6 +6,7 @@ import { ADD_FAVORITE_DEFAULT } from "~/constants";
 
 const {
   id,
+  productTitle,
   isShown = ADD_FAVORITE_DEFAULT.isShown,
   variant = ADD_FAVORITE_DEFAULT.variant,
 } = defineProps<AddFavoriteProps>();
@@ -17,7 +18,7 @@ const { isFavorite, toggleFavorite } = useWishlist();
     v-show="isShown || isFavorite(id)"
     :class="cn(addFavoriteVariants({ variant, active: isFavorite(id) }))"
     :aria-pressed="isFavorite(id)"
-    @click.stop.prevent="() => toggleFavorite(id)"
+    @click.stop.prevent="() => toggleFavorite(id, productTitle)"
   >
     <Transition
       mode="out-in"

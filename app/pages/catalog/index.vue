@@ -13,85 +13,57 @@ useSeoMeta({
   ogDescription: "Browse our extensive catalog of products at Nuxt Shop.",
 });
 
-const route = useRoute();
-const router = useRouter();
+const { announceSearchResults, announceFilterApplied } =
+  useAccessibilityAnnouncer();
 
-const { search } = useSearch();
-const { category, categoriesSelect } = useCategory();
-const { priceFrom, priceTo } = usePrice();
-const { hasDiscount } = useDiscount();
-const { currentPage, apiQuery } = loadQueryParameters();
+const search = useSyncedQuery("search", "", DEBOUNCE_DELAY);
+const category = useSyncedQuery("category", "");
+const priceFrom = useSyncedQuery("price_from", MIN_PRICE, DEBOUNCE_DELAY);
+const priceTo = useSyncedQuery("price_to", MAX_PRICE, DEBOUNCE_DELAY);
+const hasDiscount = useSyncedQuery("has_discount", false);
 
-watch(
-  () => route.query,
-  (query) => {
-    const normalized = {
-      search: query.search?.toString() ?? "",
-      category: query.category?.toString() ?? "",
-      price_from: Number(query.price_from) || MIN_PRICE,
-      price_to: Number(query.price_to) || MAX_PRICE,
-      has_discount: query.has_discount === "true",
-    };
+const { currentPage, offset } = useRoutePagination(LIMIT);
+const { products, pending, totalPages } = await useProducts();
+const { categoriesSelect } = await useCategories();
+const { clearAllFilters, hasActiveFilters, activeFiltersCount } = useFilters();
 
-    if (search.value !== normalized.search) search.value = normalized.search;
-    if (category.value !== normalized.category)
-      category.value = normalized.category;
-    if (priceFrom.value !== normalized.price_from)
-      priceFrom.value = normalized.price_from;
-    if (priceTo.value !== normalized.price_to)
-      priceTo.value = normalized.price_to;
-    if (hasDiscount.value !== normalized.has_discount)
-      hasDiscount.value = normalized.has_discount;
-  },
-);
+async function useProducts() {
+  const apiQuery = computed(() => ({
+    limit: LIMIT,
+    offset: offset.value,
+    category: category.value || undefined,
+    search: search.debounced.value || undefined,
+    price_from:
+      priceFrom.debounced.value === MIN_PRICE
+        ? undefined
+        : String(priceFrom.debounced.value),
+    price_to:
+      priceTo.debounced.value === MAX_PRICE
+        ? undefined
+        : String(priceTo.debounced.value),
+    has_discount: hasDiscount.value ? "true" : undefined,
+  }));
 
-const { products, pending, productsCount } = await useProductsOrFetch({
-  query: apiQuery,
-  skipCache: true,
-});
-
-const totalPages = computed(() =>
-  Math.max(DEFAULT_PAGE, Math.ceil(Number(productsCount.value) / LIMIT)),
-);
-
-const { categories } = await useCategoriesOrFetch();
-
-export type QueryUpdates = Partial<
-  Record<string, string | number | boolean>
-> & {
-  offset?: string | number;
-};
-
-const updateRoute = (queryUpdates: QueryUpdates) => {
-  router.push({
-    query: {
-      ...route.query,
-      ...queryUpdates,
-      offset: String(queryUpdates.offset ?? DEFAULT_PAGE),
-    },
+  const { products, pending, productsCount } = await useProductsOrFetch({
+    query: apiQuery,
+    skipCache: true,
   });
-};
 
-function useSearch() {
-  const search = ref(route.query.search?.toString() ?? "");
+  const totalPages = computed(() =>
+    Math.max(DEFAULT_PAGE, Math.ceil(Number(productsCount.value) / LIMIT)),
+  );
 
-  const debouncedSearchUpdate = useDebounceFn(() => {
-    updateRoute({
-      search: search.value || undefined,
-    });
-  }, DEBOUNCE_DELAY);
+  watch([productsCount, search], ([count, query]) => {
+    if (query?.trim()) {
+      announceSearchResults(Number(count), query);
+    }
+  });
 
-  watch(search, () => debouncedSearchUpdate());
-
-  return { search };
+  return { products, pending, totalPages };
 }
 
-function useCategory() {
-  const category = ref(route.query.category?.toString() ?? "");
-
-  watch(category, (newVal) => {
-    updateRoute({ category: newVal || undefined });
-  });
+async function useCategories() {
+  const { categories } = await useCategoriesOrFetch();
 
   const selectDefault = {
     value: "",
@@ -100,64 +72,72 @@ function useCategory() {
 
   const categoriesSelect = computed(() =>
     [selectDefault].concat(
-      categories.value.map((category) => ({
-        value: `${category.slug}`,
-        label: category.name,
+      categories.value.map((cat) => ({
+        value: `${cat.slug}`,
+        label: cat.name,
       })) ?? [],
     ),
   );
 
-  return { category, categoriesSelect };
-}
-
-function usePrice() {
-  const priceFrom = ref(Number(route.query.price_from) || MIN_PRICE);
-  const priceTo = ref(Number(route.query.price_to) || MAX_PRICE);
-
-  const debouncedPriceUpdate = useDebounceFn(() => {
-    updateRoute({
-      price_from: priceFrom.value > MIN_PRICE ? priceFrom.value : undefined,
-      price_to: priceTo.value < MAX_PRICE ? priceTo.value : undefined,
-    });
-  }, DEBOUNCE_DELAY);
-
-  watch([priceFrom, priceTo], () => debouncedPriceUpdate());
-
-  return { priceFrom, priceTo };
-}
-
-function useDiscount() {
-  const hasDiscount = ref(route.query.has_discount === "true");
-
-  watch(hasDiscount, (newVal) => {
-    updateRoute({ has_discount: newVal ? "true" : undefined });
+  watch(category, (newCategory) => {
+    if (newCategory) {
+      const categoryName =
+        categories.value.find((cat) => cat.slug === newCategory)?.name ||
+        newCategory;
+      announceFilterApplied(`Category: ${categoryName}`);
+    }
   });
 
-  return { hasDiscount };
+  return { categories, categoriesSelect };
 }
 
-function loadQueryParameters() {
-  const currentPage = computed(
-    () => Number(route.query.offset) || DEFAULT_PAGE,
+function useFilters() {
+  const { hasActiveFilters, activeFiltersCount } = useRouteFilters();
+
+  const clearAllFilters = () => {
+    search.value = "";
+    category.value = "";
+    priceFrom.value = MIN_PRICE;
+    priceTo.value = MAX_PRICE;
+    hasDiscount.value = false;
+    announceFilterApplied("All filters cleared");
+  };
+
+  return {
+    hasActiveFilters,
+    clearAllFilters,
+    activeFiltersCount,
+  };
+}
+
+watch([priceFrom, priceTo], ([from, to]) => {
+  if (from !== MIN_PRICE || to !== MAX_PRICE) {
+    announceFilterApplied(`Price range: $${from} - $${to}`);
+  }
+});
+
+watch(hasDiscount, (newVal) => {
+  announceFilterApplied(
+    newVal ? "Showing discounted items only" : "Showing all items",
   );
-
-  const apiQuery = computed(() => ({
-    limit: LIMIT,
-    offset: (currentPage.value - 1) * LIMIT,
-    category: route.query.category?.toString() || undefined,
-    search: route.query.search?.toString() || undefined,
-    price_from: route.query.price_from?.toString() || undefined,
-    price_to: route.query.price_to?.toString() || undefined,
-    has_discount: route.query.has_discount?.toString() || undefined,
-  }));
-
-  return { currentPage, apiQuery };
-}
+});
 </script>
 
 <template>
   <section class="catalog-page">
-    <h1 class="text-3xl font-normal mb-12 text-left">Product catalog</h1>
+    <div class="flex items-center justify-between mb-12">
+      <h1 class="text-3xl font-normal">Product catalog</h1>
+      <div v-if="hasActiveFilters" class="flex items-center gap-2">
+        <span class="text-sm text-gray-600">
+          {{ activeFiltersCount }} active filter{{
+            activeFiltersCount > 1 ? "s" : ""
+          }}
+        </span>
+        <UiButton variant="outline" size="small" @click="clearAllFilters">
+          Clear all
+        </UiButton>
+      </div>
+    </div>
     <div class="flex flex-col lg:flex-row gap-6 lg:gap-9">
       <div class="w-full lg:w-[260px] flex flex-col gap-6">
         <div class="relative">

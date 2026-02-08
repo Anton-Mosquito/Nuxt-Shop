@@ -105,6 +105,7 @@ docker-compose.override.yml
 #vscode instructions
 .github/*.instructions.md
 .github/instructions
+.github/skills
 
 
 # Database generated files

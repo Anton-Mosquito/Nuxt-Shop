@@ -3,12 +3,17 @@ import "~/assets/styles/main.css";
 import { ERROR_MESSAGES } from "~/constants";
 
 const { handleGlobalError } = useGlobalErrorHandler();
+const { announceError } = useAccessibilityAnnouncer();
+
+useScrollRestoration();
 
 const handleAppError = (error: Error) => {
   handleGlobalError(error, "App Boundary", {
     showToast: true,
     preventReload: true,
   });
+
+  announceError("An error occurred. Please try again.");
 };
 </script>
 

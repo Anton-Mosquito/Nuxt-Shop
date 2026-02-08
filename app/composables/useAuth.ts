@@ -1,5 +1,5 @@
 import type { EmailPasswordInput } from "~~/shared/schemas";
-import { API_ENDPOINTS, MESSAGES, ROUTES } from "~/constants";
+import { API_ENDPOINTS, MESSAGES, ROUTES, ERROR_MESSAGES } from "~/constants";
 
 export const useAuth = () => {
   const {
@@ -9,6 +9,8 @@ export const useAuth = () => {
     clear: clearSession,
   } = useUserSession();
   const { success, error } = useToast();
+  const { redirectAfterLogin } = useAuthRedirect();
+  const { navigateTo: safeNavigateTo } = useSafeNavigation();
 
   const login = async (
     email: EmailPasswordInput["email"],
@@ -20,11 +22,11 @@ export const useAuth = () => {
         body: { email, password },
       });
       await refreshSession();
-      await navigateTo("/dashboard");
       success({ message: MESSAGES.SUCCESS("Login") });
+      await redirectAfterLogin();
     } catch (e) {
       console.error("Login error:", e);
-      error({ message: JSON.stringify(e) });
+      error({ message: ERROR_MESSAGES.LOGIN_FAILED });
     }
   };
 
@@ -38,11 +40,11 @@ export const useAuth = () => {
         body: { email, password },
       });
       await refreshSession();
-      await navigateTo(ROUTES.AUTH.LOGIN);
       success({ message: MESSAGES.SUCCESS("Registration") });
+      await safeNavigateTo(ROUTES.AUTH.LOGIN);
     } catch (e) {
       console.error("Login error:", e);
-      error({ message: JSON.stringify(e) });
+      error({ message: ERROR_MESSAGES.REGISTRATION_FAILED });
     }
   };
 
@@ -50,11 +52,11 @@ export const useAuth = () => {
     try {
       await $fetch(API_ENDPOINTS.LOGOUT, { method: "POST" });
       await clearSession();
-      await navigateTo(ROUTES.AUTH.LOGIN);
       success({ message: MESSAGES.SUCCESS("Logout") });
+      await safeNavigateTo(ROUTES.AUTH.LOGIN);
     } catch (e) {
       console.error("Login error:", e);
-      error({ message: JSON.stringify(e) });
+      error({ message: ERROR_MESSAGES.LOGOUT_FAILED });
     }
   };
 

@@ -6,6 +6,7 @@ export function useToast() {
   let idCounter = 0;
 
   const { toastDuration } = useUIConfig();
+  const { announceSuccess, announceError } = useAccessibilityAnnouncer();
 
   const addToast = (toast: ToastPayload) => {
     const id = `${baseId}-${++idCounter}`;
@@ -31,17 +32,25 @@ export function useToast() {
     toasts.value = toasts.value.filter((t) => t.id !== id);
   };
 
-  const success = (options: ToastOptions) =>
+  const success = (options: ToastOptions) => {
+    announceSuccess(options.message);
     addToast({ type: "success", ...options });
+  };
 
-  const error = (options: ToastOptions) =>
+  const error = (options: ToastOptions) => {
+    announceError(options.message);
     addToast({ type: "error", ...options });
+  };
 
-  const warning = (options: ToastOptions) =>
+  const warning = (options: ToastOptions) => {
+    announceError(options.message);
     addToast({ type: "warning", ...options });
+  };
 
-  const info = (options: ToastOptions) =>
+  const info = (options: ToastOptions) => {
+    announceSuccess(options.message);
     addToast({ type: "info", ...options });
+  };
 
   return {
     toasts: readonly(toasts),
