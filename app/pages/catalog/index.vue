@@ -7,10 +7,47 @@ import {
   DEFAULT_PAGE,
 } from "~/constants";
 
+const { canonicalUrl } = useCanonicalHead(() => "/catalog");
+
 useSeoMeta({
   title: "Catalog - Nuxt Shop",
   description: "Browse our extensive catalog of products at Nuxt Shop.",
   ogDescription: "Browse our extensive catalog of products at Nuxt Shop.",
+  ogTitle: "Catalog - Nuxt Shop",
+  ogUrl: () => canonicalUrl.value,
+});
+
+useHeadSafe(() => {
+  const requestURL = useRequestURL();
+  const origin = requestURL.origin;
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: new URL("/", origin).toString(),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Catalog",
+        item: new URL("/catalog", origin).toString(),
+      },
+    ],
+  };
+
+  return {
+    script: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(schema),
+      },
+    ],
+  };
 });
 
 const { announceSearchResults, announceFilterApplied } =

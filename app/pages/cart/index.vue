@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { ROUTES } from "~/constants";
+
+const { canonicalUrl } = useCanonicalHead(() => `/cart`);
+
 useSeoMeta({
   title: "Cart page - Nuxt Shop",
+  description: "Browse your cart at Nuxt Shop.",
+  ogTitle: "Cart page - Nuxt Shop",
+  ogDescription: "Browse your cart at Nuxt Shop.",
+  ogUrl: () => canonicalUrl.value,
 });
 
 const { items, fetchCart, loading, cart } = useCart();

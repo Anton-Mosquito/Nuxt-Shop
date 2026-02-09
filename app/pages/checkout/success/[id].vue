@@ -5,10 +5,11 @@ const orderId = String(route.params.id ?? "");
 
 useSeoMeta({
   title: `Order #${orderId} - Confirmed`,
+  description: `Order #${orderId} confirmation page.`,
 });
 
-const { data: order, error } = await useFetch<GetOrderResponse>(
-  `${API_ENDPOINTS.ORDERS}/${orderId}`
+const { data: order, error } = await useLazyFetch<GetOrderResponse>(
+  `${API_ENDPOINTS.ORDERS}/${orderId}`,
 );
 
 const orderTotal = computed(() => order.value?.total ?? 0);

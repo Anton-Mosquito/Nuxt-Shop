@@ -7,6 +7,36 @@ useSeoMeta({
   ogDescription: "Welcome to Nuxt Shop - your destination for quality jewelry.",
 });
 
+useHeadSafe(() => {
+  const requestURL = useRequestURL();
+  const origin = requestURL.origin;
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Nuxt Shop",
+    description: "Your destination for quality jewelry.",
+    url: origin,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: new URL(
+        "/catalog?search={search_term_string}",
+        origin,
+      ).toString(),
+      "query-input": "required name=search_term_string",
+    },
+  };
+
+  return {
+    script: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(schema),
+      },
+    ],
+  };
+});
+
 const { products, hasProducts, pending, error } = await useProductsOrFetch({
   query: { limit: LIMIT, offset: 0 },
 });

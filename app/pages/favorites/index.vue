@@ -4,6 +4,9 @@ useSeoMeta({
   title: "Favorites - Nuxt Shop",
   description: "Browse your favorite products at Nuxt Shop.",
   ogDescription: "Browse your favorite products at Nuxt Shop.",
+  twitterCard: "summary_large_image",
+  twitterTitle: "Favorites - Nuxt Shop",
+  twitterDescription: "Browse your favorite products at Nuxt Shop.",
 });
 
 const { favoriteIds, fetchFavorites } = useWishlist();
@@ -27,7 +30,7 @@ watch(
         `${API_ENDPOINTS.PRODUCTS}/batch`,
         {
           params: {
-            ids: ids.join(','),
+            ids: ids.join(","),
           },
         },
       );
