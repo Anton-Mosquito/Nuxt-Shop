@@ -7,6 +7,18 @@ definePageMeta({
   middleware: ["authenticated"],
 });
 
+// 🎓 DAY 6 — usePreviewMode
+// Активується через ?preview=dashboard-preview у URL.
+// enabled  → показує draft-банер і draft-дані
+// state    → шариться між усіма компонентами сторінки
+const {
+  enabled: previewEnabled,
+  state: previewState,
+  toggleDraftOrders,
+  toggleDraftProducts,
+  exitPreview,
+} = useDashboardPreview();
+
 const { data } = await useFetch<GetCategoriesResponse>("/api/categories");
 
 const widgets = [
@@ -37,6 +49,40 @@ const chartLabels = [
 <template>
   <div class="w-full p-6">
     <h1 class="text-3xl font-bold mb-6">Dashboard</h1>
+
+    <!-- 🎓 DAY 6 — usePreviewMode banner -->
+    <!-- Shown only when ?preview=dashboard-preview is in the URL -->
+    <div
+      v-if="previewEnabled"
+      class="mb-6 p-4 bg-amber-50 border-2 border-amber-400 rounded-lg flex flex-wrap items-center gap-3"
+    >
+      <span class="font-bold text-amber-800">⚠️ Preview Mode is active</span>
+
+      <label class="flex items-center gap-2 text-sm text-amber-700">
+        <input
+          type="checkbox"
+          :checked="previewState?.showDraftOrders"
+          @change="toggleDraftOrders"
+        />
+        Draft Orders
+      </label>
+
+      <label class="flex items-center gap-2 text-sm text-amber-700">
+        <input
+          type="checkbox"
+          :checked="previewState?.showDraftProducts"
+          @change="toggleDraftProducts"
+        />
+        Draft Products
+      </label>
+
+      <button
+        class="ml-auto text-xs px-3 py-1 bg-amber-400 rounded hover:bg-amber-500"
+        @click="exitPreview"
+      >
+        Exit Preview
+      </button>
+    </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <div v-for="widget in widgets" :key="widget.id">

@@ -34,6 +34,8 @@ export default defineNuxtConfig({
       api_base: "",
       api_url: "",
       image_url: "",
+      // 🎓 DAY 6 — usePreviewMode token (override via NUXT_PUBLIC_PREVIEW_SECRET in .env)
+      preview_secret: "",
     },
     session: {
       password: process.env.NUXT_SESSION_PASSWORD || "",

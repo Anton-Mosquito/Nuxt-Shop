@@ -7,6 +7,14 @@ const { announceError } = useAccessibilityAnnouncer();
 
 useScrollRestoration();
 
+// 🎓 DAY 6 — onPrehydrate: inject inline script before Vue hydration.
+// The browser applies the correct theme class BEFORE the first paint.
+useThemePrehydrate();
+
+// 🎓 Activates the useHydration payload key so the server-detected
+// color mode flows into the client without an extra fetch.
+useThemeMode();
+
 const handleAppError = (error: Error) => {
   handleGlobalError(error, "App Boundary", {
     showToast: true,
