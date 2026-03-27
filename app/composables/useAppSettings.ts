@@ -10,17 +10,19 @@
 //   };
 // };
 
-// export const useFeatureFlags = () => {
-//   const appConfig = useAppConfig();
+// 🎓 DAY 1 / DAY 7 — useAppConfig: build-time feature flags.
+// Composable is reactive — if app.config.ts changes at build time, this updates.
+export const useFeatureFlags = () => {
+  const appConfig = useAppConfig();
 
-//   const isFeatureEnabled = (feature: keyof typeof appConfig.features) =>
-//     appConfig.features[feature];
+  const isFeatureEnabled = (feature: keyof typeof appConfig.features) =>
+    appConfig.features[feature];
 
-//   return {
-//     features: appConfig.features,
-//     isFeatureEnabled,
-//   };
-// };
+  return {
+    features: appConfig.features,
+    isFeatureEnabled,
+  };
+};
 
 export const useUIConfig = () => {
   const appConfig = useAppConfig();

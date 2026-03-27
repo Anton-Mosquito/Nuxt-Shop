@@ -14,6 +14,7 @@ export interface RequestContext {
 
 export const getRequestContext = (): RequestContext => {
   const event = useRequestEvent();
+  console.log("🚀 ~ getRequestContext ~ event:", event)
   const url = useRequestURL();
 
   const headers = useRequestHeaders(["user-agent", "accept-language", "x-request-id"]);
