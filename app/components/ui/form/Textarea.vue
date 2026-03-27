@@ -13,7 +13,7 @@ const {
 
 const modelValue = defineModel<string>({ default: "" });
 
-const debouncedValue = debouncedRef(modelValue, 300);
+const debouncedValue = refDebounced(modelValue, 300);
 const characterCount = computed(() => debouncedValue.value.length);
 const hasMaxLength = computed(() => maxlength !== undefined);
 const remainingChars = computed(() =>

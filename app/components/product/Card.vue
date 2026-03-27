@@ -6,15 +6,15 @@ interface Props {
   product: Product;
 }
 
-const props = defineProps<Props>();
+const { product } = defineProps<Props>();
 const isHovered = ref(false);
-const discount = computed(() => props.product.discountPercentage ?? 0);
+const discount = computed(() => product.discountPercentage ?? 0);
 </script>
 
 <template>
   <NuxtLink
     class="relative flex flex-col gap-6 w-full no-underline"
-    :to="`${ROUTES.CATALOG}/${props.product.id}`"
+    :to="`${ROUTES.CATALOG}/${product.id}`"
     prefetch-on="interaction"
     @mouseover="isHovered = true"
     @mouseleave="isHovered = false"
@@ -23,8 +23,8 @@ const discount = computed(() => props.product.discountPercentage ?? 0);
       class="relative aspect-square rounded-lg w-full max-w-full overflow-hidden flex justify-between items-start p4"
     >
       <NuxtImg
-        :src="useImageUrl(props.product.images?.[0])"
-        :alt="props.product.title"
+        :src="useImageUrl(product.images?.[0])"
+        :alt="product.title"
         provider="ipx"
         format="webp"
         quality="80"
@@ -39,14 +39,18 @@ const discount = computed(() => props.product.discountPercentage ?? 0);
         class="absolute top-3 left-3 py-1 px-2.5 rounded-md text-xs bg-[var(--color-accent)] text-[var(--color-white-light)] z-20 transition-[opacity,transform] duration-100"
         >- {{ discount }}%</span
       >
-      <UiAddFavorite :id="props.product.id" :is-shown="isHovered" />
+      <UiAddFavorite
+        :id="product.id"
+        :product-title="product.title"
+        :is-shown="isHovered"
+      />
     </div>
     <div class="flex flex-col gap-4">
       <div class="text-xl font-semibold text-[var(--color-accent)]">
-        {{ props.product.title }}
+        {{ product.title }}
       </div>
       <div class="text-xl font-medium capitalize text-[var(--color-accent)]">
-        {{ props.product.price }} $
+        {{ product.price }} $
       </div>
     </div>
   </NuxtLink>

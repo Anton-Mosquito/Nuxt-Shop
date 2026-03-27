@@ -42,17 +42,8 @@ function useValidateFrom() {
   const [saveData, saveDataProps] = defineField("saveData");
 
   const onSubmit = handleSubmit((values) => {
-    try {
-      emit("submit", values);
-      // $fetch("/api/submit-review", {
-      //   method: "POST",
-      //   body: values,
-      // });
-
-      resetForm();
-    } catch (error) {
-      console.error("Submit error:", error);
-    }
+    emit("submit", values);
+    resetForm();
   });
 
   return {

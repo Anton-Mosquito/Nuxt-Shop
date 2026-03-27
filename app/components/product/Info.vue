@@ -85,7 +85,12 @@ const averageRating = computed(() => {
     </div>
 
     <div class="flex items-center gap-4 mt-2">
-      <UiAddFavorite :id="product.id" variant="inline" is-shown />
+      <UiAddFavorite
+        :id="product.id"
+        :product-title="product.title"
+        variant="inline"
+        is-shown
+      />
       <div class="w-px h-6 bg-[var(--color-gray)] mx-1" />
 
       <div class="flex items-center gap-2">

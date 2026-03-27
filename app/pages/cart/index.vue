@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import { ROUTES } from "~/constants";
+
+const { canonicalUrl } = useCanonicalHead(() => `/cart`);
+
 useSeoMeta({
   title: "Cart page - Nuxt Shop",
+  description: "Browse your cart at Nuxt Shop.",
+  ogTitle: "Cart page - Nuxt Shop",
+  ogDescription: "Browse your cart at Nuxt Shop.",
+  ogUrl: () => canonicalUrl.value,
 });
 
 const { items, fetchCart, loading, cart } = useCart();
 await callOnce("cart", () => fetchCart(), { mode: "navigation" });
+const excludeIds = computed(() => items.value.map((item) => item.product.id));
 </script>
 
 <template>
@@ -36,5 +44,13 @@ await callOnce("cart", () => fetchCart(), { mode: "navigation" });
       <CartItemsList />
       <CartOrderSummary />
     </div>
+
+    <LazyProductRecommendations
+      v-if="!loading && cart && items.length > 0"
+      title="Frequently bought together"
+      :exclude-ids="excludeIds"
+      cache-key-prefix="cart"
+      hydrate-on-visible
+    />
   </div>
 </template>

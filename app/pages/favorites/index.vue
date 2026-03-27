@@ -4,6 +4,9 @@ useSeoMeta({
   title: "Favorites - Nuxt Shop",
   description: "Browse your favorite products at Nuxt Shop.",
   ogDescription: "Browse your favorite products at Nuxt Shop.",
+  twitterCard: "summary_large_image",
+  twitterTitle: "Favorites - Nuxt Shop",
+  twitterDescription: "Browse your favorite products at Nuxt Shop.",
 });
 
 const { favoriteIds, fetchFavorites } = useWishlist();
@@ -27,9 +30,9 @@ watch(
         `${API_ENDPOINTS.PRODUCTS}/batch`,
         {
           params: {
-            ids,
+            ids: ids.join(","),
           },
-        }
+        },
       );
       products.value = fetchedProducts;
     } catch (e) {
@@ -38,7 +41,7 @@ watch(
       hideLoader();
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>
 
@@ -66,5 +69,14 @@ watch(
         :product="product"
       />
     </div>
+
+    <LazyProductRecommendations
+      v-if="favoriteIds.length > 0"
+      title="You might also like"
+      :exclude-ids="favoriteIds"
+      cache-key-prefix="favorites"
+      class="mt-12"
+      hydrate-on-visible
+    />
   </div>
 </template>

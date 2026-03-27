@@ -3,8 +3,6 @@ export const DEBOUNCE_DELAY = 500;
 export const MIN_PRICE = 0;
 export const MAX_PRICE = 2600;
 export const DEFAULT_PAGE = 1;
-export const APP_NAME = "Nuxt Shop";
-export const DEFAULT_LOCALE = "uk";
 
 export const ROUTES = {
   HOME: "/",
@@ -40,8 +38,11 @@ export const API_ENDPOINTS = {
   CHECKOUT_SUCCESS: "/api/checkout/success",
   CATEGORIES: "/api/categories",
   CART: "/api/cart",
+  LOGIN: "/api/login",
+  LOGOUT: "/api/logout",
+  REGISTER: "/api/register",
+  REVIEWS: (productId: number) => `/api/products/${productId}/reviews`,
 } as const;
-
 
 export const COLORS = {
   PRIMARY: "#000000",

@@ -15,8 +15,13 @@ export const productIdParamsSchema = z.object({
 
 export const productIdsQuerySchema = z.object({
   ids: z
-    .array(coerceIdSchema())
-    .min(1, { message: VALIDATION_MESSAGES.PRODUCT_ID_REQUIRED }),
+    .union([
+      z.string().transform((val) =>
+        val.split(",").map((id) => parseInt(id.trim())).filter((id) => !isNaN(id) && id > 0)
+      ),
+      z.array(coerceIdSchema()),
+    ])
+    .refine((val) => val.length > 0, { message: VALIDATION_MESSAGES.PRODUCT_ID_REQUIRED }),
 });
 
 export const productQuerySchema = z.object({
@@ -27,6 +32,14 @@ export const productQuerySchema = z.object({
   price_from: optionalCoerceNumber(0),
   price_to: optionalCoerceNumber(0),
   has_discount: optionalBooleanFromString(),
+  exclude_ids: z
+    .union([
+      z.string().transform((val) =>
+        val.split(",").map((id) => parseInt(id.trim())).filter((id) => !isNaN(id) && id > 0)
+      ),
+      z.array(coerceIdSchema()),
+    ])
+    .optional(),
 });
 
 export type ProductIdParamsInput = z.infer<typeof productIdParamsSchema>;

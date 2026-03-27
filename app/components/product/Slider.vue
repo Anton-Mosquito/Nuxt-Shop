@@ -10,6 +10,7 @@ const { currentSlide, sliderRef, slides, scrollToSlide, goToProduct } =
   useSlider();
 
 function useSlider() {
+  const { navigateTo: safeNavigateTo } = useSafeNavigation();
   const currentSlide = ref(0);
   const sliderRef = ref<HTMLDivElement | null>(null);
 
@@ -31,7 +32,7 @@ function useSlider() {
     currentSlide.value = index;
   };
 
-  const goToProduct = (id: number) => navigateTo(`/catalog/${id}`);
+  const goToProduct = (id: number) => safeNavigateTo(`/catalog/${id}`);
 
   return {
     currentSlide,

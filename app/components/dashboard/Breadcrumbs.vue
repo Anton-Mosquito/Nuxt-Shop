@@ -7,6 +7,7 @@ const router = useRouter();
 interface BreadcrumbItem {
   label: string;
   to: string;
+  isActive?: boolean;
 }
 
 const breadcrumbs = computed<BreadcrumbItem[]>(() => {
@@ -14,7 +15,11 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => {
   const items: BreadcrumbItem[] = [];
 
   if (paths.length > 0) {
-    items.push({ label: BREADCRUMB_LABELS[""] || "Головна", to: "/" });
+    items.push({ 
+      label: BREADCRUMB_LABELS[""] || "Головна", 
+      to: "/",
+      isActive: route.path === "/",
+    });
   }
 
   let currentPath = "";
@@ -49,10 +54,19 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => {
     items.push({
       label,
       to: currentPath,
+      isActive: currentPath === route.path,
     });
   });
 
   return items;
+});
+
+const currentPageTitle = computed(() => {
+  return breadcrumbs.value[breadcrumbs.value.length - 1]?.label ?? '';
+});
+
+defineExpose({
+  currentPageTitle,
 });
 </script>
 

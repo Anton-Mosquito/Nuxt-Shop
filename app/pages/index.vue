@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { API_ENDPOINTS, ROUTES } from "~/constants";
+import { ROUTES, LIMIT } from "~/constants";
 
 useSeoMeta({
   title: "Home - Nuxt Shop",
@@ -7,23 +7,39 @@ useSeoMeta({
   ogDescription: "Welcome to Nuxt Shop - your destination for quality jewelry.",
 });
 
-const { data } = await useFetch<ProductsQueryResponse>(
-  `${API_ENDPOINTS.PRODUCTS}`,
-  {
-    query: { limit: 6, offset: 0 },
-  }
-);
-const { products, hasProducts } = useProducts();
+useHeadSafe(() => {
+  const requestURL = useRequestURL();
+  const origin = requestURL.origin;
 
-function useProducts() {
-  const products = computed(() => data.value?.products ?? []);
-  const hasProducts = computed(() => products.value.length > 0);
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Nuxt Shop",
+    description: "Your destination for quality jewelry.",
+    url: origin,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: new URL(
+        "/catalog?search={search_term_string}",
+        origin,
+      ).toString(),
+      "query-input": "required name=search_term_string",
+    },
+  };
 
   return {
-    products,
-    hasProducts,
+    script: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(schema),
+      },
+    ],
   };
-}
+});
+
+const { products, hasProducts, pending, error } = await useProductsOrFetch({
+  query: { limit: LIMIT, offset: 0 },
+});
 </script>
 
 <template>
@@ -42,7 +58,23 @@ function useProducts() {
           >All products</NuxtLink
         >
       </div>
-      <ProductGrid v-if="hasProducts" :products="products" :columns="3" />
+
+      <div
+        v-if="pending"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
+        <SkeletonCard v-for="i in LIMIT" :key="i" />
+      </div>
+
+      <div v-else-if="error" class="text-red-500 p-4 bg-red-50 rounded">
+        Failed to load recent arrivals. Please try again.
+      </div>
+
+      <ProductGrid v-else-if="products && hasProducts" :products="products" />
+
+      <div v-else class="text-gray-500 text-center py-8">
+        No products available.
+      </div>
     </section>
   </div>
 </template>

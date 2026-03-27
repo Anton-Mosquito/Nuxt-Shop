@@ -1,5 +1,5 @@
 import type { CartItemInput } from "~~/shared/schemas/cart.schema";
-import { API_ENDPOINTS, ERROR_MESSAGES } from "~/constants";
+import { API_ENDPOINTS, ERROR_MESSAGES, MESSAGES } from "~/constants";
 
 export const useCartStore = defineStore(
   "cart",
@@ -7,7 +7,10 @@ export const useCartStore = defineStore(
     const { start, finish, clear } = useLoadingIndicator({
       throttle: 100,
     });
-    const { error } = useToast();
+    const { error, success } = useToast();
+    const {
+      announceSuccess,
+    } = useAccessibilityAnnouncer();
     const cart = ref<CartResponse | null>(null);
     const loading = ref(false);
     const pendingItems = ref(new Set<number>());
@@ -16,7 +19,7 @@ export const useCartStore = defineStore(
     const totalPrice = computed(() => cart.value?.total_price ?? 0);
     const finalPrice = computed(() => cart.value?.final_price ?? 0);
     const totalDiscount = computed(
-      () => (cart.value?.total_price ?? 0) - (cart.value?.final_price ?? 0)
+      () => (cart.value?.total_price ?? 0) - (cart.value?.final_price ?? 0),
     );
     const items = computed<CartItem[]>(() => cart.value?.items ?? []);
     const headers = useRequestHeaders(["cookie"]);
@@ -46,6 +49,14 @@ export const useCartStore = defineStore(
           method: "POST",
           body: payload,
         });
+
+        const product = cart.value.items.find(
+          (item) => item.product.id === productId,
+        );
+
+        success({
+          message: MESSAGES.SUCCESS(`${product?.product.title} added to cart`),
+        });
       } catch (e) {
         console.error("Add item error", e);
         error({ message: ERROR_MESSAGES.FAILED_TO_ADD_ITEM });
@@ -67,9 +78,18 @@ export const useCartStore = defineStore(
           {
             method: "POST",
             body: payload,
-          }
+          },
         );
         cart.value = updated;
+
+        const product = cart.value.items.find(
+          (item) => item.product.id === productId,
+        );
+        if (product && quantity > 0) {
+          announceSuccess(
+            `${product.product.title}: ${quantity} item${quantity > 1 ? "s" : ""} in cart`,
+          );
+        }
       } catch (e) {
         console.error("Failed to change quantity:", e);
         error({ message: ERROR_MESSAGES.FAILED_TO_CHANGE_QUANTITY });
@@ -80,7 +100,17 @@ export const useCartStore = defineStore(
     }
 
     async function removeItem(productId: number) {
-      return changeQuantity(productId, 0);
+      const product = cart.value?.items.find(
+        (item) => item.product.id === productId,
+      );
+      const result = await changeQuantity(productId, 0);
+
+      success({
+        message: MESSAGES.SUCCESS(
+          `${product?.product.title} removed from cart`,
+        ),
+      });
+      return result;
     }
 
     async function clearCart() {
@@ -89,6 +119,8 @@ export const useCartStore = defineStore(
         cart.value = await $fetch<CartResponse>(`${API_ENDPOINTS.CART}/clear`, {
           method: "POST",
         });
+
+        success({ message: MESSAGES.SUCCESS("Cart cleared") });
       } catch (e) {
         console.error("Clear cart error", e);
       } finally {
@@ -121,5 +153,5 @@ export const useCartStore = defineStore(
       storage: piniaPluginPersistedstate.cookies(),
       pick: ["cart"],
     },
-  }
+  },
 );

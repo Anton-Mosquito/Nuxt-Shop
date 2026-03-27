@@ -7,7 +7,7 @@ const props = defineProps<{
 }>();
 
 // Тяжкі обчислення або велика бібліотека
-import { Chart, registerables } from "chart.js";
+// import { Chart, registerables } from "chart.js";
 
 const chartRef = ref<HTMLCanvasElement | null>(null);
 

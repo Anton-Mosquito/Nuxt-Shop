@@ -6,6 +6,7 @@ export const MESSAGES = {
     "If an account exists with this email, you will receive a password reset link.",
   LOADING_PRODUCT_DETAILS: "Loading product details...",
   LOADING_FAVORITES: "Loading favorites...",
+  SUCCESS: (message: string) => `${message} successful!`,
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES;
@@ -22,6 +23,13 @@ export const ERROR_MESSAGES = {
   FAILED_TO_CHANGE_QUANTITY: "Failed to change item quantity.",
   GENERIC_ERROR:
     "We apologize for the inconvenience. We are already working on a solution.",
+  SUBMIT_REVIEW: "Failed to submit review.",
+  FAILED_TO_ADD_FAVORITE: "Failed to add to favorites.",
+  FAILED_TO_REMOVE_FAVORITE: "Failed to remove from favorites.",
+  FAILED_TO_SYNC_FAVORITES: "Failed to sync favorites.",
+  LOGIN_FAILED: "Login failed. Please check your credentials.",
+  REGISTRATION_FAILED: "Registration failed. Please try again.",
+  LOGOUT_FAILED: "Logout failed. Please try again.",
 } as const;
 
 export type ErrorMessageKey = keyof typeof ERROR_MESSAGES;

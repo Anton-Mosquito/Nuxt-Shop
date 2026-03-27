@@ -12,6 +12,7 @@ import { API_ENDPOINTS, MESSAGES, ERROR_MESSAGES, ROUTES } from "~/constants";
 const { items, clear, finalPrice } = useCart();
 const { loggedIn, user } = useAuth();
 const { success, error } = useToast();
+const { navigateTo: safeNavigateTo } = useSafeNavigation();
 const shipToDifferent = ref(false);
 const {
   email,
@@ -77,7 +78,7 @@ function useValidate() {
 
       success({ message: MESSAGES.ORDER_CREATED(id) });
       clear();
-      await navigateTo(`${ROUTES.CHECKOUT_SUCCESS}/${id}`);
+      await safeNavigateTo(`${ROUTES.CHECKOUT_SUCCESS}/${id}`);
     } catch (e: unknown) {
       if (e instanceof Error) {
         error({ message: e.message || ERROR_MESSAGES.FAILED_TO_CREATE_ORDER });

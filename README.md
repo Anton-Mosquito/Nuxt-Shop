@@ -94,3 +94,4 @@ Check out the [deployment documentation](https://nuxt.com/docs/getting-started/d
 - [] - todo Handle rememberMe
 - [] - defineSlot use
 - [] - nuxt font advanced use with tailwind 4.0 [docs](https://fonts.nuxt.com/get-started/usage#v4)
+- [] - generic type components [docs](https://nuxt.com/docs/4.x/guide/concepts/typescript#generic-vue-components)

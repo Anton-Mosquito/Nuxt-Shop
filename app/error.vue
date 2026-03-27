@@ -3,9 +3,10 @@ import type { NuxtError } from "#app";
 import { ERROR_MESSAGES, ROUTES } from "~/constants";
 
 const { error } = defineProps<{ error: NuxtError }>();
+const { navigateTo: safeNavigateTo } = useSafeNavigation();
 
 function goHome() {
-  return navigateTo(ROUTES.HOME);
+  return safeNavigateTo(ROUTES.HOME);
 }
 </script>
 
@@ -18,11 +19,11 @@ function goHome() {
     aria-describedby="error-desc"
   >
     <h1 id="error-title" class="text-3xl font-semibold mb-2">
-      {{ error.statusCode }} error
+      {{ error.status }} error
     </h1>
 
     <div
-      v-if="error.statusCode == 404"
+      v-if="error.status == 404"
       id="error-desc"
       class="text-xl font-normal leading-7 text-center mb-8"
     >
@@ -34,7 +35,7 @@ function goHome() {
       id="error-desc"
       class="text-xl font-normal leading-7 text-center mb-8"
     >
-      {{ error.statusMessage }}
+      {{ error.statusText }}
     </div>
 
     <UiButton variant="ghost" aria-label="Go back to home" @click="goHome">
